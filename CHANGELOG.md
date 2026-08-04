@@ -88,5 +88,5 @@ required gate fails.
   in data; `no_overlap` column shared across groups; invalid YAML regex escape); the
   shipped example now promotes cleanly.
 
-[0.1.1]: https://github.com/OWNER/training-pipeline/releases/tag/v0.1.1
-[0.1.0]: https://github.com/OWNER/training-pipeline/releases/tag/v0.1.0
+[0.1.1]: https://github.com/Amworkplace-Ltd/Universal-Model-Training-Pipeline/releases/tag/v0.1.1
+[0.1.0]: https://github.com/Amworkplace-Ltd/Universal-Model-Training-Pipeline/tree/main/CHANGELOG.md

@@ -1,7 +1,7 @@
-# training-pipeline
+# Universal Model Training Pipeline
 
 **A minimal, no-UI control plane for ML training quality, evaluation, and promotion —
-where the refusal is the product.**
+where the refusal is the product.** (Python package: `training-pipeline`.)
 
 `training-pipeline` sits between your data and your model registry and decides one
 thing: **may this candidate be promoted?** A candidate that cannot prove — in
@@ -34,6 +34,10 @@ Requires Python ≥ 3.10.
 From source:
 
 ```bash
+git clone https://github.com/Amworkplace-Ltd/Universal-Model-Training-Pipeline.git
+```
+
+```bash
 pip install .
 ```
 
@@ -43,7 +47,8 @@ For development (tests):
 pip install -e ".[dev]"
 ```
 
-Or install the wheel attached to a GitHub release:
+Or install the wheel attached to a
+[GitHub release](https://github.com/Amworkplace-Ltd/Universal-Model-Training-Pipeline/releases):
 
 ```bash
 pip install training_pipeline-0.1.1-py3-none-any.whl
@@ -176,4 +181,4 @@ invariants, and the phased roadmap.
 
 ## License
 
-[MIT](LICENSE)
+[Apache-2.0](LICENSE)

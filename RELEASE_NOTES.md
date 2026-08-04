@@ -60,12 +60,10 @@ dogfooding a real 29,522-row safety corpus through the full pipeline.
 pip install training_pipeline-0.1.1-py3-none-any.whl
 ```
 
-## Checksums (SHA-256)
+## Checksums
 
-```
-6a64990eeba8db4af34b1f286c5a6450f20b8039a1848a51979811b346b8b1e5  training_pipeline-0.1.1-py3-none-any.whl
-dfabc96dde6880389828231522a98df14ba6cf55f27bcf7d601006b06b5497a4  training_pipeline-0.1.1.tar.gz
-```
+`SHA256SUMS.txt` is attached to this release, covering the exact wheel and sdist
+built and smoke-tested by the release workflow.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full list of changes and
 [product.md](product.md) for product positioning, design invariants, and the roadmap.

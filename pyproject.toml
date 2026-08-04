@@ -8,7 +8,7 @@ version = "0.1.1"
 description = "Minimal no-UI Python control plane for ML training quality, evaluation, and non-bypassable promotion gates"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT"
+license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [
     { name = "The training-pipeline authors" },
@@ -48,6 +48,12 @@ dependencies = [
 dev = [
     "pytest>=8.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Amworkplace-Ltd/Universal-Model-Training-Pipeline"
+Repository = "https://github.com/Amworkplace-Ltd/Universal-Model-Training-Pipeline"
+Issues = "https://github.com/Amworkplace-Ltd/Universal-Model-Training-Pipeline/issues"
+Changelog = "https://github.com/Amworkplace-Ltd/Universal-Model-Training-Pipeline/blob/main/CHANGELOG.md"
 
 [project.scripts]
 training-pipeline = "training_pipeline.cli:main"

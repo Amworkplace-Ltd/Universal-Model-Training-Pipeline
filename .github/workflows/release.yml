@@ -33,6 +33,12 @@ jobs:
             --seeds "1,2,3" --latency-p99-ms 50 --memory-mb 512 --cost-per-1k 0.1 \
             --out result.json --fail-on-refuse
 
+      - name: Compute artifact checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - name: Create GitHub Release with artifacts
         env:
           GH_TOKEN: ${{ github.token }}
