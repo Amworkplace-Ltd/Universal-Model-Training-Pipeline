@@ -1,0 +1,45 @@
+name: example_session_classifier
+version: "1"
+description: "Synthetic session-quality classifier dataset."
+schema:
+- {name: row_id, dtype: str, role: id, required: true, nullable: false, description: "row id"}
+- {name: session_id, dtype: str, role: group, required: true, nullable: false, description: "grouping key"}
+- {name: session_template, dtype: str, role: metadata, description: "no_overlap column"}
+- {name: f_login_count, dtype: float, role: feature, nullable: true}
+- {name: f_duration_s, dtype: float, role: feature, nullable: true}
+- {name: f_error_rate, dtype: float, role: feature, nullable: true}
+- {name: ssn_dummy, dtype: str, role: metadata, pii: true}
+- {name: api_token, dtype: str, role: metadata, secret: true, required: false, description: "must be dropped upstream; validation refuses if present"}
+- {name: label, dtype: str, role: label, required: true, nullable: false, allowed_values: ["ok", "bad"]}
+- {name: source, dtype: str, role: metadata}
+- {name: confidence, dtype: float, role: metadata}
+- {name: reviewer, dtype: str, role: metadata}
+- {name: timestamp, dtype: str, role: metadata}
+- {name: rationale, dtype: str, role: metadata}
+label_taxonomy:
+  field: label
+  classes: ["ok", "bad"]
+  allowed_sources: ["human", "llm", "heuristic"]
+  min_confidence_by_source: {llm: 0.7}
+quality:
+  require_provenance: true
+  provenance_fields: ["source", "confidence", "reviewer", "timestamp", "rationale"]
+  max_missing_fraction: 0.3
+  max_duplicate_fraction: 0.1
+  min_class_balance_ratio: 0.1
+  label_conflict_allowed: false
+  pii_columns: ["ssn_dummy"]
+  secret_columns: ["api_token"]
+  pii_patterns:
+    ssn_dummy: '^\d{3}-\d{2}-\d{4}$'
+split:
+  group_by: session_id
+  stratify: label
+  no_overlap: [session_id, session_template]
+  ratios: {train: 0.7, validation: 0.15, test: 0.15}
+  seed: 0
+  min_classes_per_split: 1
+features: [f_login_count, f_duration_s, f_error_rate]
+lineage:
+- {source_type: source, source_ref: "synthetic://example_sessions_v1", version: "1", description: "synthetic generator"}
+- {source_type: reviewer, source_ref: "label-team", description: "human label review"}

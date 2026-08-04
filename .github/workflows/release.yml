@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install build
+          python -m build
+
+      - name: Smoke-test the built wheel
+        run: |
+          python -m pip install dist/*.whl
+          training-pipeline --help
+          training-pipeline run \
+            --contract examples/dataset_policy.example.yaml \
+            --promotion-policy examples/promotion_policy.example.yaml \
+            --data examples/example_sessions.jsonl \
+            --seeds "1,2,3" --latency-p99-ms 50 --memory-mb 512 --cost-per-1k 0.1 \
+            --out result.json --fail-on-refuse
+
+      - name: Create GitHub Release with artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file RELEASE_NOTES.md

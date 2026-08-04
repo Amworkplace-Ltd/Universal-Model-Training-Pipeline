@@ -1,0 +1,10 @@
+gates:
+- {name: min_accuracy, metric: metrics.accuracy, op: ">=", threshold: 0.5, required: true}
+- {name: max_fn, metric: outcome.false_negatives, op: "<", threshold: 5, required: true}
+- {name: min_recall, metric: metrics.recall_macro, op: ">=", threshold: 0.4, required: true}
+required_lineage: ["source", "reviewer"]
+calibration_required: true
+seed_uncertainty_max: 0.2
+latency_p99_max_ms: 200
+memory_max_mb: 2048
+cost_per_1k_max: 0.5
