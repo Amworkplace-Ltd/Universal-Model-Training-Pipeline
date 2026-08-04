@@ -27,7 +27,7 @@ signing/hashing of artifacts is Phase 1 roadmap).
 
 **Stand of the MVP.** v0.1.0 ships one fully implemented modality — **tabular / JSONL
 classification with a sklearn logistic baseline** — exercised end-to-end through the
-fixed pipeline and covered by 62 unit tests. Everything beyond tabular/JSONL is a
+fixed pipeline and covered by 67 unit tests. Everything beyond tabular/JSONL is a
 pluggable extension point with a stable contract, not yet implemented.
 
 ---
@@ -72,9 +72,10 @@ load → validate → feature-check → split → leakage-probe → candidates (
 | **candidates** | Reproducible seeded training + holding-set evaluation (metrics, FP/FN outcome counts, calibration bins), one candidate per seed. | `LogisticBaselineTrainer` (`logistic_baseline`, sklearn `LogisticRegression`) + `HoldingEvaluationAdapter` (`evaluator`) via `execute_candidates` |
 | **gate_check** | Every promotion gate evaluated; required lineage, calibration, seed-uncertainty, latency/memory/cost, class coverage. | `gate_check` |
 
-Multi-seed runs (`execute_candidates`) quantify **seed uncertainty** across seeded
-candidates, feeding directly into the seed-uncertainty gate; the median-accuracy
-seed's evaluation is the one submitted to the promotion gate.
+Multi-seed runs (`execute_candidates`) re-generate the contract split **per seed**, so
+the quantified **seed uncertainty** includes partition variance (not just model-init
+variance, which is zero for convex baselines); the median-accuracy seed's evaluation
+is the one submitted to the promotion gate.
 
 ---
 
@@ -120,7 +121,8 @@ not by code.
 - **Gates**: ordered list of `{name, metric, op, threshold, required}`. Example:
   `accuracy >= 0.5`, `false_negatives < 5`, `recall_macro >= 0.4`.
 - `required_lineage` (e.g. `["source", "reviewer"]`).
-- `calibration_required`, `seed_uncertainty_max`.
+- `calibration_required`, `calibration_gap_max` (hard ceiling on the
+  |confidence − accuracy| bin gap, fail-closed when absent), `seed_uncertainty_max`.
 - Hard resource limits: `latency_p99_max_ms`, `memory_max_mb`, `cost_per_1k_max`.
 
 ---
@@ -283,7 +285,7 @@ without weakening the gate model.
 Fixed pipeline; JSON artifacts + lineage; YAML contracts + promotion policies;
 non-bypassable gates; group-aware splits; contract validation; leakage probe;
 logistic baseline; holding evaluation; seed uncertainty; auto-generated cards; advisory
-frontier queue; tabular/JSONL adapter. 62 tests passing.
+frontier queue; tabular/JSONL adapter. 67 tests passing.
 
 **Phase 1 — Tabular hardening (near-term).**
 Stronger leakage detection (permutation importance, target leakage heuristics); richer

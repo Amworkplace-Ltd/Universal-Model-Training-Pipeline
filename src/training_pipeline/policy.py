@@ -150,6 +150,7 @@ class PromotionPolicy:
     gates: List[GateSpec] = field(default_factory=list)
     required_lineage: List[str] = field(default_factory=list)
     calibration_required: bool = False
+    calibration_gap_max: Optional[float] = None     # max allowed |confidence - accuracy| bin gap
     seed_uncertainty_max: Optional[float] = None    # max allowed std of a metric across seeds
     latency_p99_max_ms: Optional[float] = None
     memory_max_mb: Optional[float] = None

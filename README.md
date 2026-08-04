@@ -46,7 +46,7 @@ pip install -e ".[dev]"
 Or install the wheel attached to a GitHub release:
 
 ```bash
-pip install training_pipeline-0.1.0-py3-none-any.whl
+pip install training_pipeline-0.1.1-py3-none-any.whl
 ```
 
 ## Quickstart
@@ -147,9 +147,10 @@ this way — see the [roadmap](product.md#13-phased-roadmap).
 python -m pytest -q
 ```
 
-The suite (58 tests) covers contract validation, split leakage and stratification,
-shortcut-gate failures, feature mismatch, promotion refusal, frontier advisory
-enforcement, CLI exit codes, and the end-to-end pipeline.
+The suite (67 tests) covers contract validation, split leakage and stratification,
+shortcut-gate failures, feature mismatch, promotion refusal, FP/FN outcome semantics,
+seed-uncertainty realism, calibration gating, frontier advisory enforcement, CLI exit
+codes, and the end-to-end pipeline.
 
 ## Project layout
 

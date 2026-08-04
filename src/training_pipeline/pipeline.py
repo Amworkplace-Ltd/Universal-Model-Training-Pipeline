@@ -112,7 +112,7 @@ class Pipeline:
         seeds = seeds or [seed]
         trainer = get_adapter("training", self.training_name)
         evaluator = get_adapter("evaluation", self.evaluation_name)
-        seed_result = execute_candidates(split_artifact, contract, feat_check_list, trainer, evaluator, seeds)
+        seed_result = execute_candidates(split_artifact, contract, feat_check_list, trainer, evaluator, seeds, data=data)
         artifacts["candidates"] = Artifact(
             stage="candidates", version=1,
             result=ok("candidates run", checks=seed_result),

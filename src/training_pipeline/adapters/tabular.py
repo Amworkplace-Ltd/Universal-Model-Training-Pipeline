@@ -361,16 +361,35 @@ def execute_candidates(
     trainer: "LogisticBaselineTrainer",
     evaluator: "HoldingEvaluationAdapter",
     seeds: List[int],
+    data: Optional[Dict[str, Any]] = None,
     **opts: Any,
 ) -> Dict[str, Any]:
-    """Train + evaluate one candidate per seed. Returns per-seed results and aggregates."""
+    """Train + evaluate one candidate per seed. Returns per-seed results and aggregates.
+
+    When ``data`` is supplied, each seed re-generates the contract split with that seed
+    so the seed-uncertainty spread includes partition variance — otherwise convex
+    models (one optimum regardless of init) report a meaningless std of 0.0. Without
+    ``data`` the provided ``splits`` are reused for every seed (legacy behaviour).
+    A per-seed split that fails its non-bypassable assertions contributes no
+    evaluation and is recorded as ``split_failed``.
+    """
     per_seed: List[Dict[str, Any]] = []
     for s in seeds:
-        model = trainer.train(splits, features, seed=s, label_field=contract.label_field)
-        ev = evaluator.evaluate(model, splits, seed=s)
-        per_seed.append({"seed": s, "evaluation": ev, "n_train": model.get("n_train")})
+        seed_splits = splits
+        split_seed = None
+        if data is not None:
+            seed_splits, sres = splitting_mod.generate_split(data, contract, seed=s)
+            split_seed = s
+            if not sres.passed:
+                per_seed.append({"seed": s, "split_seed": s, "split_failed": True,
+                                 "violations": sres.violations})
+                continue
+        model = trainer.train(seed_splits, features, seed=s, label_field=contract.label_field)
+        ev = evaluator.evaluate(model, seed_splits, seed=s)
+        per_seed.append({"seed": s, "split_seed": split_seed, "evaluation": ev,
+                         "n_train": model.get("n_train")})
     # seed uncertainty: std of accuracy across seeds
-    accs = [r["evaluation"].get("metrics", {}).get("accuracy") for r in per_seed]
+    accs = [r.get("evaluation", {}).get("metrics", {}).get("accuracy") for r in per_seed]
     accs = [a for a in accs if a is not None]
     seed_std = float(np.std(accs)) if accs else 0.0
     return {

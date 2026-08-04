@@ -120,7 +120,7 @@ def cmd_candidates(args) -> int:
     seeds = _parse_seeds(args.seeds) or [args.seed]
     trainer = get_adapter("training", args.training)
     evaluator = get_adapter("evaluation", args.evaluation)
-    seed_result = execute_candidates(split, contract, features, trainer, evaluator, seeds)
+    seed_result = execute_candidates(split, contract, features, trainer, evaluator, seeds, data=data)
     res = ok("candidates run", checks=seed_result)
     return _emit(Artifact(stage="candidates", version=1, result=res).to_dict(), args.out)
 
@@ -136,7 +136,7 @@ def cmd_cards(args) -> int:
     seeds = _parse_seeds(args.seeds) or [args.seed]
     trainer = get_adapter("training", args.training)
     evaluator = get_adapter("evaluation", args.evaluation)
-    seed_result = execute_candidates(split_artifact, contract, contract.feature_fields, trainer, evaluator, seeds)
+    seed_result = execute_candidates(split_artifact, contract, contract.feature_fields, trainer, evaluator, seeds, data=data)
     chosen = sorted(seed_result["per_seed"], key=lambda p: p["evaluation"]["metrics"]["accuracy"])
     primary_eval = chosen[len(chosen) // 2]["evaluation"]
 

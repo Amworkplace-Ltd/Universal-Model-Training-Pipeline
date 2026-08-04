@@ -111,13 +111,24 @@ def gate_check(
             })
 
     # --- calibration / seed uncertainty --------------------------------- #
-    if policy.calibration_required:
+    if policy.calibration_required or policy.calibration_gap_max is not None:
         cal = evaluation.get("calibration", {})
         gap = cal.get("max_abs_conf_accuracy_gap")
         if gap is None:
             violations.append({"check": "promotion.calibration.missing", "message": "calibration gap absent but required"})
         else:
-            evaluated.append({"name": "calibration.gap", "value": gap, "result": "ok"})
+            entry: Dict[str, Any] = {"name": "calibration.gap", "value": gap, "result": "ok"}
+            if policy.calibration_gap_max is not None:
+                ok_flag = gap <= policy.calibration_gap_max
+                entry["threshold"] = policy.calibration_gap_max
+                entry["result"] = "ok" if ok_flag else "fail"
+                if not ok_flag:
+                    violations.append({
+                        "check": "promotion.calibration.gap_exceeded",
+                        "value": gap,
+                        "threshold": policy.calibration_gap_max,
+                    })
+            evaluated.append(entry)
     if policy.seed_uncertainty_max is not None and seed_result is not None:
         std = seed_result.get("seed_uncertainty", {}).get("accuracy_std")
         if std is None:
