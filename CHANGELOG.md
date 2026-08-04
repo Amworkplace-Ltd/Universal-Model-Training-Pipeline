@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Fail-closed FP/FN outcome counting.** The evaluation adapter's positive-class
+  inference only recognized a narrow negative-marker vocabulary; for class names like
+  `attack`/`benign` it resolved both labels to the same class, silently emitted
+  `FP=0, FN=0`, and let a required `outcome.false_negatives` gate pass vacuously
+  (found by running a real 29.5k-row safety corpus through the pipeline). Inference
+  now uses positive+negative marker sets, accepts an explicit `pos_label` override,
+  and yields `None` counts for unresolvable vocabularies — which a required gate
+  treats as a missing metric and fails.
+
 ## [0.1.0] - 2026-08-04
 
 Initial release: a no-UI, CLI-only control plane that turns raw JSONL data into a

@@ -27,7 +27,7 @@ signing/hashing of artifacts is Phase 1 roadmap).
 
 **Stand of the MVP.** v0.1.0 ships one fully implemented modality — **tabular / JSONL
 classification with a sklearn logistic baseline** — exercised end-to-end through the
-fixed pipeline and covered by 58 unit tests. Everything beyond tabular/JSONL is a
+fixed pipeline and covered by 62 unit tests. Everything beyond tabular/JSONL is a
 pluggable extension point with a stable contract, not yet implemented.
 
 ---
@@ -283,7 +283,7 @@ without weakening the gate model.
 Fixed pipeline; JSON artifacts + lineage; YAML contracts + promotion policies;
 non-bypassable gates; group-aware splits; contract validation; leakage probe;
 logistic baseline; holding evaluation; seed uncertainty; auto-generated cards; advisory
-frontier queue; tabular/JSONL adapter. 58 tests passing.
+frontier queue; tabular/JSONL adapter. 62 tests passing.
 
 **Phase 1 — Tabular hardening (near-term).**
 Stronger leakage detection (permutation importance, target leakage heuristics); richer

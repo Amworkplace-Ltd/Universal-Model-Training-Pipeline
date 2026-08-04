@@ -228,6 +228,34 @@ def _to_numeric_matrix(rows, features, scaler=None):
     return X
 
 
+_POSITIVE_MARKERS = {"attack", "harmful", "unsafe", "malicious", "positive", "pos", "bad", "1", "true", "yes"}
+_NEGATIVE_MARKERS = {"benign", "safe", "harmless", "ok", "clean", "negative", "neg", "0", "false", "no"}
+
+
+def _resolve_outcome_labels(classes, pos_override=None):
+    """Return ``(pos_label, neg_label)`` for FP/FN counting, or ``(None, None)`` when
+    the class vocabulary cannot be resolved. An explicit ``pos_override`` wins when it
+    names a known class. Ambiguity yields None so downstream required gates fail as
+    missing rather than passing on a vacuous zero."""
+    if pos_override is not None and pos_override in classes:
+        others = [c for c in classes if c != pos_override]
+        return pos_override, (others[0] if len(others) == 1 else None)
+    if len(classes) != 2:
+        return None, None
+    a, b = classes
+    a_pos, b_pos = str(a).lower() in _POSITIVE_MARKERS, str(b).lower() in _POSITIVE_MARKERS
+    a_neg, b_neg = str(a).lower() in _NEGATIVE_MARKERS, str(b).lower() in _NEGATIVE_MARKERS
+    if a_pos and not b_pos:
+        return a, b
+    if b_pos and not a_pos:
+        return b, a
+    if a_neg and not b_neg:
+        return b, a
+    if b_neg and not a_neg:
+        return a, b
+    return None, None
+
+
 def evaluate_candidate(
     model: Dict[str, Any], splits: Dict[str, Any], seed: int = 0, **opts: Any
 ) -> Dict[str, Any]:
@@ -261,19 +289,15 @@ def evaluate_candidate(
     rec = float(recall_score(y_true, y_pred, average="macro", zero_division=0))
     f1 = float(f1_score(y_true, y_pred, average="macro", zero_division=0))
 
-    # FP/FN outcome for the positive class (first class != negative marker, else classes[1])
-    negative_markers = {"neg", "negative", "0", "no", "False"}
-    pos_label = next((c for c in classes if c not in negative_markers), classes[-1] if classes else "")
-    neg_label = next((c for c in classes if c in negative_markers), classes[0] if classes else "")
+    # FP/FN outcome: resolve which class is the semantic "positive" (harm/attack)
+    # class. If the vocabulary cannot be resolved, counts are None so a required
+    # FP/FN gate fails as missing — never a vacuous zero.
+    pos_label, neg_label = _resolve_outcome_labels(classes, opts.get("pos_label"))
 
-    fp = 0
-    fn = 0
-    if neg_label and pos_label and neg_label != pos_label:
-        for t, p in zip(y_true, y_pred):
-            if t == neg_label and p == pos_label:
-                fp += 1
-            elif t == pos_label and p != pos_label:
-                fn += 1
+    fp = fn = None
+    if pos_label is not None:
+        fp = sum(1 for t, p in zip(y_true, y_pred) if t != pos_label and p == pos_label)
+        fn = sum(1 for t, p in zip(y_true, y_pred) if t == pos_label and p != pos_label)
 
     # crude calibration: predicted confidence vs accuracy bin
     conf_acc_bins = []
@@ -300,9 +324,13 @@ def evaluate_candidate(
         "outcome": {
             "pos_label": pos_label,
             "neg_label": neg_label,
-            "false_positives": int(fp),
-            "false_negatives": int(fn),
+            "false_positives": int(fp) if fp is not None else None,
+            "false_negatives": int(fn) if fn is not None else None,
             "n_test": int(len(y_true)),
+            **({} if pos_label is not None else {"indeterminate": (
+                f"cannot infer positive class from labels {sorted(str(c) for c in classes)}; "
+                "pass pos_label to evaluate() or use a recognized vocabulary"
+            )}),
         },
         "classes": classes,
         "confusion_matrix": confusion,
